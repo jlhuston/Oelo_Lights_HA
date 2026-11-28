@@ -27,7 +27,7 @@ This custom integration allows you to control your Oelo Lights system directly f
 
 1. Go to **HACS > Integrations** in Home Assistant.
 2. Click the three dots (upper right) > **Custom repositories**.
-3. Add your repository URL (e.g., `https://github.com/Cinegration/Oelo_Lights_HA`) and select **Integration**.
+3. Add your repository URL (e.g., `https://github.com/jlhuston/Oelo_Lights_HA`) and select **Integration**.
 4. Search for **Oelo Lights** in HACS and install.
 5. Restart Home Assistant.
 
@@ -74,7 +74,7 @@ This custom integration allows you to control your Oelo Lights system directly f
 ## Contributing
 
 Pull requests, bug reports, and feature requests are welcome!  
-Please open an issue or PR on [GitHub](https://github.com/Cinegration/Oelo_Lights_HA).
+Please open an issue or PR on [GitHub](https://github.com/jlhuston/Oelo_Lights_HA).
 
 ---
 

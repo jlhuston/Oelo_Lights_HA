@@ -1,13 +1,13 @@
 {
   "domain": "oelo_lights",
   "name": "Oelo Lights JLH",
-  "codeowners": ["@Cinegration"],
+  "codeowners": ["@jlhuston"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://web.api.cindev.com/oelo/docs/integration.pdf",
+  "documentation": "https://github.com/jlhuston/Oelo_Lights_HA#readme",
   "integration_type": "hub",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/Cinegration/Oelo_Lights_HA/issues",
+  "issue_tracker": "https://github.com/jlhuston/Oelo_Lights_HA/issues",
   "requirements": [],
   "version": "1.0.0"
 }
