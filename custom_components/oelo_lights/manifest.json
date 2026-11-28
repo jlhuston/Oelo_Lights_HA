@@ -1,6 +1,6 @@
 {
   "domain": "oelo_lights",
-  "name": "Oelo Lights",
+  "name": "Oelo Lights JLH",
   "codeowners": ["@Cinegration"],
   "config_flow": true,
   "dependencies": [],

@@ -2,14 +2,14 @@
   "config": {
     "step": {
       "user": {
-        "title": "Set up Oelo Lights Controller",
+        "title": "Set up Oelo Lights JLH Controller",
         "description": "Enter the local IP address of your Oelo controller.",
         "data": {
           "ip_address": "IP Address"
         }
       },
       "reconfigure": {
-        "title": "Reconfigure Oelo Lights Controller",
+        "title": "Reconfigure Oelo Lights JLH Controller",
         "description": "Update the local IP address for your Oelo controller.",
         "data": {
           "ip_address": "IP Address"

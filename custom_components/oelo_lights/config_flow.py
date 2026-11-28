@@ -14,7 +14,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.core import HomeAssistant
 from homeassistant import data_entry_flow
 
-from .const import DOMAIN
+from .const import DOMAIN, INTEGRATION_TITLE
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,7 +53,9 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
                     data = await response.json(content_type=None)
                     if isinstance(data, list):
                         _LOGGER.debug("Successfully connected to Oelo controller at %s", ip)
-                        return {"title": "Oelo Lights"} 
+                        # The shared title constant names the new config entry,
+                        # so the setup flow and the manifest show the same name.
+                        return {"title": INTEGRATION_TITLE}
                     else:
                         _LOGGER.warning("Unexpected response format from %s", ip)
                         raise CannotConnect("Device responded but doesn't appear to be an Oelo controller")
