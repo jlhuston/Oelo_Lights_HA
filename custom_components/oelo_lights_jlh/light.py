@@ -259,6 +259,29 @@ class OeloLight(LightEntity, RestoreEntity):
                 _LOGGER.warning("%s: Store or stored_entity_data not found for saving LSC.", log_prefix)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
+        """Turn the zone on, or change its colour, effect or brightness.
+
+        Exactly one action runs, in this priority order:
+          1. ``effect`` given (not None): send that pattern. Any ``rgb_color``
+             in the same call is ignored (see the comment on that branch).
+          2. ``rgb_color`` given: send a single solid colour.
+          3. Turning on from off, or ``brightness`` only: replay the remembered
+             effect, else the last successful command, else solid white.
+          4. Already on with no arguments: nothing is sent.
+
+        Args:
+            **kwargs: HA light service data. Keys used: ``brightness`` (0-255),
+                ``rgb_color`` (r, g, b), ``effect`` (a key of pattern_commands).
+                Example from a scene recall::
+
+                    {"brightness": 255,
+                     "effect": "Christmas: Candy Cane Lane",
+                     "rgb_color": (255, 255, 255)}
+
+        Returns:
+            None. State is updated optimistically and the command is sent to the
+            controller through the per-zone debouncer.
+        """
         log_prefix = self.entity_id or self._attr_name
         _LOGGER.debug("%s: Turning on with kwargs: %s", log_prefix, kwargs)
 
@@ -286,7 +309,51 @@ class OeloLight(LightEntity, RestoreEntity):
         brightness_to_set = max(0, min(brightness_to_set, 255))
         brightness_factor = brightness_to_set / 255.0
 
-        if ATTR_RGB_COLOR in kwargs:
+        # An effect takes priority over an RGB colour when both are supplied.
+        # A scene recall (and any service call that copies a light's full
+        # state) sends brightness, effect AND rgb_color together. While a
+        # pattern is active, rgb_color is only the pattern's first colour
+        # (see the effect branch below), so obeying it would replace the
+        # pattern with a solid colour. Checking the effect first restores the
+        # pattern. The UI colour picker sends rgb_color without an effect, so
+        # picking a colour still switches the zone to solid colour.
+        if kwargs.get(ATTR_EFFECT) is not None:
+            selected_effect = kwargs[ATTR_EFFECT]
+            triggered_by_effect_kwarg = True
+            _LOGGER.debug("%s: Effect specified: %s", log_prefix, selected_effect)
+            # Note any colour sent alongside, so a scene recall is easy to
+            # recognise in debug logs.
+            if ATTR_RGB_COLOR in kwargs:
+                _LOGGER.debug("%s: Ignoring rgb_color %s because effect '%s' was also given",
+                              log_prefix, kwargs[ATTR_RGB_COLOR], selected_effect)
+            # Only names in the pattern catalogue can be sent. Anything else,
+            # e.g. a scene that refers to a pattern since renamed or removed,
+            # is logged and the zone is left unchanged.
+            if selected_effect in pattern_commands:
+                effect_to_set = selected_effect
+                base_command_for_lsc = self._get_base_effect_url(selected_effect)
+                if base_command_for_lsc:
+                    # Report the pattern's first colour as the light's
+                    # rgb_color, so the HA UI shows a representative swatch.
+                    extracted_rgb = self._extract_first_color_from_url(base_command_for_lsc)
+                    if extracted_rgb:
+                        rgb_to_set = extracted_rgb
+                    else:
+                        _LOGGER.warning("%s: No base RGB for effect '%s', color may be default.", log_prefix, selected_effect)
+                    # Scale the pattern's colours by brightness, since the
+                    # controller has no brightness parameter of its own.
+                    url_to_send = self._adjust_colors_in_url(base_command_for_lsc, brightness_factor)
+                else:
+                    _LOGGER.error("%s: Could not get base URL for effect '%s'", log_prefix, selected_effect)
+                    return
+            else:
+                _LOGGER.error("%s: Invalid effect: '%s'. Valid: %s", log_prefix, selected_effect, list(pattern_commands.keys()))
+                return
+
+        elif ATTR_RGB_COLOR in kwargs:
+            # A colour on its own (colour picker, or a solid-colour scene,
+            # which stores no effect) switches the zone to a single solid
+            # colour and clears any active effect.
             _LOGGER.debug("%s: RGB color specified: %s", log_prefix, kwargs[ATTR_RGB_COLOR])
             try:
                 rgb_input = kwargs[ATTR_RGB_COLOR]
@@ -313,27 +380,6 @@ class OeloLight(LightEntity, RestoreEntity):
             url_params_lsc["colors"] = ','.join(map(str, rgb_to_set))
             query_string_lsc = urllib.parse.urlencode(url_params_lsc)
             base_command_for_lsc = f"http://{self.coordinator.ip}/setPattern?{query_string_lsc}"
-
-        elif ATTR_EFFECT in kwargs:
-            selected_effect = kwargs[ATTR_EFFECT]
-            triggered_by_effect_kwarg = True
-            _LOGGER.debug("%s: Effect specified: %s", log_prefix, selected_effect)
-            if selected_effect in pattern_commands:
-                effect_to_set = selected_effect
-                base_command_for_lsc = self._get_base_effect_url(selected_effect)
-                if base_command_for_lsc:
-                    extracted_rgb = self._extract_first_color_from_url(base_command_for_lsc)
-                    if extracted_rgb: 
-                        rgb_to_set = extracted_rgb
-                    else: 
-                        _LOGGER.warning("%s: No base RGB for effect '%s', color may be default.", log_prefix, selected_effect)
-                    url_to_send = self._adjust_colors_in_url(base_command_for_lsc, brightness_factor)
-                else:
-                    _LOGGER.error("%s: Could not get base URL for effect '%s'", log_prefix, selected_effect)
-                    return
-            else:
-                _LOGGER.error("%s: Invalid effect: '%s'. Valid: %s", log_prefix, selected_effect, list(pattern_commands.keys()))
-                return
 
         elif not self._state or ATTR_BRIGHTNESS in kwargs:
             _LOGGER.debug("%s: Turning on from OFF or adjusting brightness only.", log_prefix)

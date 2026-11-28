@@ -93,8 +93,8 @@ Each zone becomes `light.<device>_zone_N`. Unique ID: `<entry_id>_zone_<N>`. All
 
 Exactly one branch runs, in this priority order:
 
-1. **`rgb_color` given** → build a `patternType=custom` solid-colour URL with 1 colour.This clears the effect.
-2. **`effect` given** → look the name up in `pattern_commands` and build the URL fromthat template (see §6). The reported `rgb_color` becomes the pattern's**first** colour. An unknown effect name logs an error and does nothing.
+1. **`effect` given (not `None`)** → look the name up in `pattern_commands` and build the URL from that template (see §6). The reported `rgb_color` becomes the pattern's **first** colour. An unknown effect name logs an error and does nothing. Any `rgb_color` in the same call is **ignored**. A scene recall sends `effect`, `rgb_color` and `brightness` together, and while a pattern is active `rgb_color` is only its first colour. If the colour were checked first, recalling a pattern scene would set a solid colour instead.
+2. **`rgb_color` given (no effect)** → build a `patternType=custom` solid-colour URL with 1 colour. This clears the effect.
 3. **Turning on from off, or only `brightness` given** → replay something, in this
 order:
 1. the remembered effect (`_intended_effect`), rebuilt from `pattern_commands`;
