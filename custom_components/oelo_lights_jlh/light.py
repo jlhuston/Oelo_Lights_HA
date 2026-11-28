@@ -35,8 +35,11 @@ except ImportError:
     try:
         from const import DOMAIN
     except ImportError:
-        DOMAIN = "oelo_lights"
-        _LOGGER.warning("Could not import const.py, using default DOMAIN 'oelo_lights'.")
+        # Only used when this module runs outside HA without const.py. The
+        # value must match const.DOMAIN, or the hass.data and storage keys
+        # would differ from what the rest of the integration uses.
+        DOMAIN = "oelo_lights_jlh"
+        _LOGGER.warning("Could not import const.py, using default DOMAIN 'oelo_lights_jlh'.")
 
 SCAN_INTERVAL = timedelta(seconds=30)
 STORAGE_KEY_BASE = f"{DOMAIN}_entity_data"

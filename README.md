@@ -33,7 +33,7 @@ This custom integration allows you to control your Oelo Lights system directly f
 
 ### Manual
 
-1. Copy the `custom_components/oelo_lights` folder to your Home Assistant `custom_components` directory.
+1. Copy the `custom_components/oelo_lights_jlh` folder to your Home Assistant `custom_components` directory.
 2. Restart Home Assistant.
 
 ---

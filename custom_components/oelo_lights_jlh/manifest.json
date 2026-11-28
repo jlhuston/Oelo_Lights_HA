@@ -1,5 +1,5 @@
 {
-  "domain": "oelo_lights",
+  "domain": "oelo_lights_jlh",
   "name": "Oelo Lights JLH",
   "codeowners": ["@jlhuston"],
   "config_flow": true,

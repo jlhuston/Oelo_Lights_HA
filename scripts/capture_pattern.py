@@ -6,7 +6,7 @@ Workflow this supports
 1. Design and fine-tune a pattern with the official Oelo app, applied to zone 1.
 2. Run this script. It calls ``GET http://<ip>/getController``, reads the zone 1
    block, and turns it into a ``pattern_commands`` entry in the same format as
-   the existing entries in ``custom_components/oelo_lights/patterns.py``.
+   the existing entries in ``custom_components/oelo_lights_jlh/patterns.py``.
 3. It asks for the display name (e.g. ``"Christmas: Candy Cane Glimmer"``),
    shows the generated line, and on confirmation inserts it into
    ``patterns.py`` at its alphabetical position.
@@ -46,11 +46,11 @@ DEFAULT_IP = "192.168.0.107"
 SOURCE_ZONE = 1
 
 # patterns.py lives at a fixed location relative to this script
-# (<repo>/scripts/capture_pattern.py -> <repo>/custom_components/oelo_lights/).
+# (<repo>/scripts/capture_pattern.py -> <repo>/custom_components/oelo_lights_jlh/).
 DEFAULT_PATTERNS_FILE = (
     Path(__file__).resolve().parent.parent
     / "custom_components"
-    / "oelo_lights"
+    / "oelo_lights_jlh"
     / "patterns.py"
 )
 

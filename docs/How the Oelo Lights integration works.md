@@ -1,6 +1,6 @@
 # How the Oelo Lights integration works
 
-This document explains the internals of the `oelo_lights` Home Assistant customintegration, with extra detail on the lighting-pattern system since that is thepart most likely to be changed.
+This document explains the internals of the `oelo_lights_jlh` Home Assistant customintegration, with extra detail on the lighting-pattern system since that is thepart most likely to be changed.
 
 ---
 
@@ -9,13 +9,13 @@ This document explains the internals of the `oelo_lights` Home Assistant customi
 
 | File                                                       | Role                                                                                                                                                               |
 |------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `custom_components/oelo_lights/__init__.py`                | Integration entry point. Forwards the config entry to the `light` platform on setup, and unloads it on removal.                                                    |
-| `custom_components/oelo_lights/config_flow.py`             | UI setup wizard. Asks for the controller IP, validates it by calling `GET /getController`, and supports a "Reconfigure" flow to change the IP later.               |
-| `custom_components/oelo_lights/light.py`                   | **All runtime logic.** A polling coordinator, six `OeloLight` entities (one per zone), command building, brightness scaling, debouncing and state persistence.     |
-| `custom_components/oelo_lights/patterns.py`                | **The pattern catalogue.** A single dict `pattern_commands` mapping a display name to a controller URL template. This is what shows up as the "Effect" list in HA. |
-| `custom_components/oelo_lights/const.py`                   | `DOMAIN = "oelo_lights"`.                                                                                                                                          |
-| `custom_components/oelo_lights/translations/en.json`       | UI strings for the config flow (titles, error messages).                                                                                                           |
-| `custom_components/oelo_lights/manifest.json`, `hacs.json` | HA / HACS metadata. No external Python requirements.                                                                                                               |
+| `custom_components/oelo_lights_jlh/__init__.py`                | Integration entry point. Forwards the config entry to the `light` platform on setup, and unloads it on removal.                                                    |
+| `custom_components/oelo_lights_jlh/config_flow.py`             | UI setup wizard. Asks for the controller IP, validates it by calling `GET /getController`, and supports a "Reconfigure" flow to change the IP later.               |
+| `custom_components/oelo_lights_jlh/light.py`                   | **All runtime logic.** A polling coordinator, six `OeloLight` entities (one per zone), command building, brightness scaling, debouncing and state persistence.     |
+| `custom_components/oelo_lights_jlh/patterns.py`                | **The pattern catalogue.** A single dict `pattern_commands` mapping a display name to a controller URL template. This is what shows up as the "Effect" list in HA. |
+| `custom_components/oelo_lights_jlh/const.py`                   | `DOMAIN = "oelo_lights_jlh"`.                                                                                                                                          |
+| `custom_components/oelo_lights_jlh/translations/en.json`       | UI strings for the config flow (titles, error messages).                                                                                                           |
+| `custom_components/oelo_lights_jlh/manifest.json`, `hacs.json` | HA / HACS metadata. No external Python requirements.                                                                                                               |
 | `.github/workflows/main.yml`                               | CI: runs `hassfest` and the HACS validator on push, PR and nightly. There are no unit tests.                                                                       |
 
 
@@ -62,7 +62,7 @@ HA starts / entry added
        └─ forwards to light.async_setup_entry  
             ├─ create OeloDataUpdateCoordinator(ip)       (polls /getController every 30 s)  
             ├─ await first refresh                         (setup fails/retries if controller unreachable)  
-            ├─ load Store  ".storage/oelo_lights_entity_data_<entry_id>"  
+            ├─ load Store  ".storage/oelo_lights_jlh_entity_data_<entry_id>"  
             ├─ hass.data[DOMAIN][entry_id] = {coordinator, store, stored_entity_data}  
             └─ create OeloLight for zones 1..6             (zone count is hard-coded)  
                  └─ async_added_to_hass  
@@ -180,7 +180,7 @@ Two mechanisms work together:
 | What                                                    | Where                                                                                   | Used for                                                                                                  |
 |---------------------------------------------------------|-----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
 | on/off, brightness, effect, rgb                         | HA's `RestoreEntity` (last state attributes)                                            | Restoring UI state and which effect to replay                                                             |
-| Last successful command URL (unscaled colours) per zone | `.storage/oelo_lights_entity_data_<entry_id>`, keys `zone_<N>_last_command` | Replaying the exact last command on "turn on" when no effect is remembered (e.g. last was a solid colour) |
+| Last successful command URL (unscaled colours) per zone | `.storage/oelo_lights_jlh_entity_data_<entry_id>`, keys `zone_<N>_last_command` | Replaying the exact last command on "turn on" when no effect is remembered (e.g. last was a solid colour) |
 
 
 The first poll after startup corrects on/off to match the controller.
