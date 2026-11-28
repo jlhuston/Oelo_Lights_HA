@@ -27,6 +27,8 @@ pattern_commands = {
     "Day of the Dead: Calaveras Shimmer" : "setPattern?patternType=twinkle&num_zones=1&zones={zone}&num_colors=4&colors=40,255,200,255,40,200,40,120,255,255,246,40,&direction=R&speed=1&gap=0&other=0&pause=0",
     "Day of the Dead: Marigold Breeze" : "setPattern?patternType=river&num_zones=1&zones={zone}&num_colors=4&colors=255,138,0,255,138,0,255,34,0,255,34,0,&direction=R&speed=4&gap=0&other=0&pause=0",
     "Day of the Dead: Sugar Skull Still" : "setPattern?patternType=stationary&num_zones=1&zones={zone}&num_colors=9&colors=255,255,255,255,255,255,225,0,250,255,255,255,255,255,255,5,180,255,255,255,255,255,255,255,255,142,0,&direction=R&speed=1&gap=0&other=0&pause=0",
+    "Default: Bright" : "setPattern?patternType=custom&num_zones=1&zones={zone}&num_colors=1&colors=255,254,250,&direction=F&speed=0&gap=0&other=0&pause=0",
+    "Default: Golden" : "setPattern?patternType=custom&num_zones=1&zones={zone}&num_colors=1&colors=255,193,141,&direction=F&speed=0&gap=0&other=0&pause=0",
     "Easter: Delicate Dance" : "setPattern?patternType=march&num_zones=1&zones={zone}&num_colors=9&colors=213,50,255,213,50,255,213,50,255,50,255,184,50,255,184,50,255,184,255,149,50,255,149,50,255,149,50,&direction=R&speed=1&gap=0&other=0&pause=0",
     "Easter: Pastel Unwind" : "setPattern?patternType=stationary&num_zones=1&zones={zone}&num_colors=9&colors=144,50,255,144,50,255,144,50,255,213,50,255,213,50,255,213,50,255,80,205,255,80,205,255,80,205,255,&direction=R&speed=1&gap=0&other=0&pause=0",
     "Election Day: A More Perfect Union" : "setPattern?patternType=split&num_zones=1&zones={zone}&num_colors=9&colors=255,0,0,255,0,0,255,0,0,0,4,255,0,39,255,0,39,255,255,255,255,255,255,255,255,255,255,&direction=R&speed=1&gap=0&other=0&pause=0",
